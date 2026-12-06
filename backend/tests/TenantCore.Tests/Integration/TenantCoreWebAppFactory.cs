@@ -13,6 +13,16 @@ namespace TenantCore.Tests.Integration;
 /// </summary>
 public sealed class TenantCoreWebAppFactory : WebApplicationFactory<Program>
 {
+    private static readonly string SigningSecret = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+    private const string TestConnection = "Host=test;Database=test;Username=test";
+
+    static TenantCoreWebAppFactory()
+    {
+        // Startup validates these before the test host applies its configuration sources.
+        Environment.SetEnvironmentVariable("Jwt__Secret", SigningSecret);
+        Environment.SetEnvironmentVariable("ConnectionStrings__Default", TestConnection);
+    }
+
     private readonly string _dbName = Guid.NewGuid().ToString();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -30,8 +40,8 @@ public sealed class TenantCoreWebAppFactory : WebApplicationFactory<Program>
             {
                 // Program.cs requires these to be present; the connection string is never opened
                 // because the DbContext below is replaced with the in-memory provider.
-                ["ConnectionStrings:Default"] = "Host=test;Database=test;Username=test",
-                ["Jwt:Secret"] = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)),
+                ["ConnectionStrings:Default"] = TestConnection,
+                ["Jwt:Secret"] = SigningSecret,
                 ["Jwt:Issuer"] = "TenantCore",
                 ["Jwt:Audience"] = "TenantCore",
                 ["Jwt:AccessTokenMinutes"] = "15",
