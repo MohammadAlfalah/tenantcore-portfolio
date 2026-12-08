@@ -11,8 +11,8 @@ The app itself is a basic project/task manager — companies sign up, create pro
 You need Docker. Then:
 
 ```bash
-git clone https://github.com/MohammadAlfalah/tenantcore
-cd tenantcore
+git clone https://github.com/MohammadAlfalah/tenantcore-portfolio.git
+cd tenantcore-portfolio
 cp .env.example .env
 # Set fresh POSTGRES_PASSWORD and JWT_SECRET in .env first.
 docker compose up --build
